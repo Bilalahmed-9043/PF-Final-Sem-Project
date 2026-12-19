@@ -152,4 +152,86 @@ int main()
 
     return 0;
 }
+void mainMenu()
+{
+    int choice;
+
+    do
+    {
+        printf("\n====================================\n");
+        printf("   INVENTORY AND SALES MANAGEMENT\n");
+        printf("====================================\n");
+
+        printf("1. Dashboard\n");
+        printf("2. Product Management\n");
+        printf("3. Inventory Management\n");
+        printf("4. Sales and Billing\n");
+        printf("5. Business Reports\n");
+        printf("0. Exit\n");
+
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                showDashboard();
+                break;
+
+            case 2:
+            {
+                int option;
+
+                printf("\n--- PRODUCT MANAGEMENT ---\n");
+                printf("1. Add Product\n");
+                printf("2. View Products\n");
+                printf("3. Delete Product\n");
+                printf("Enter choice: ");
+
+                scanf("%d", &option);
+
+                switch (option)
+                {
+                    case 1:
+                        addProduct();
+                        break;
+
+                    case 2:
+                        viewProducts();
+                        break;
+
+                    case 3:
+                        deleteProduct();
+                        break;
+
+                    default:
+                        printf("Invalid choice!\n");
+                }
+
+                break;
+            }
+
+            case 3:
+                restockProduct();
+                break;
+
+            case 4:
+                recordSale();
+                break;
+
+            case 5:
+                generateReports();
+                break;
+
+            case 0:
+                printf("\nProgram closed successfully.\n");
+                break;
+
+            default:
+                printf("\nInvalid choice! Try again.\n");
+        }
+
+    } while (choice != 0);
+}
+
 
