@@ -355,7 +355,182 @@ void deleteProduct()
 
     printf("Product deleted successfully!\n");
 }
+void restockProduct()
+{
+    int id;
+    int amount;
+    int found = -1;
 
+    printf("\n========== RESTOCK PRODUCT ==========\n");
 
+    viewProducts();
 
+    printf("\nEnter Product ID: ");
+    scanf("%d", &id);
+
+    for (int i = 0; i < productCount; i++)
+    {
+        if (products[i].id == id)
+        {
+            found = i;
+            break;
+        }
+    }
+
+    if (found == -1)
+    {
+        printf("Product not found!\n");
+        return;
+    }
+
+    printf("Current Quantity: %d\n",
+           products[found].quantity);
+
+    printf("Enter Quantity to Add: ");
+    scanf("%d", &amount);
+
+    if (amount <= 0)
+    {
+        printf("Enter a valid quantity!\n");
+        return;
+    }
+
+    products[found].quantity += amount;
+
+    saveProducts();
+
+    printf("Stock Restocked Successfully!\n");
+    printf("New Quantity: %d\n",
+           products[found].quantity);
+}
+
+void recordSale()
+{
+    int id;
+    int quantity;
+    int found = -1;
+
+    float subtotal;
+    float tax;
+    float total;
+    float profit;
+
+    FILE *fp;
+
+    if (productCount == 0)
+    {
+        printf("\nNo products available for sale.\n");
+        return;
+    }
+
+    if (salesCount >= MAX_SALES)
+    {
+        printf("\nSales storage is full!\n");
+        return;
+    }
+
+    printf("\n========== SALES AND BILLING ==========\n");
+
+    viewProducts();
+
+    printf("\nEnter Product ID: ");
+    scanf("%d", &id);
+
+    for (int i = 0; i < productCount; i++)
+    {
+        if (products[i].id == id)
+        {
+            found = i;
+            break;
+        }
+    }
+
+    if (found == -1)
+    {
+        printf("Product not found!\n");
+        return;
+    }
+
+    printf("Enter Quantity: ");
+    scanf("%d", &quantity);
+
+    if (quantity <= 0)
+    {
+        printf("Invalid quantity!\n");
+        return;
+    }
+
+    if (quantity > products[found].quantity)
+    {
+        printf("Not enough stock available!\n");
+        return;
+    }
+
+    subtotal = products[found].price * quantity;
+
+    tax = subtotal * TAX_RATE;
+
+    total = subtotal + tax;
+
+    profit = (products[found].price -
+              products[found].cost) * quantity;
+    sales[salesCount].transactionID = nextTransactionID;
+
+    sales[salesCount].productID = products[found].id;
+
+    strcpy(sales[salesCount].productName,
+           products[found].name);
+
+    sales[salesCount].quantity = quantity;
+
+    sales[salesCount].totalAmount = total;
+
+    sales[salesCount].profit = profit;
+
+    fp = fopen("sales.txt", "a");
+
+    if (fp == NULL)
+    {
+        printf("Error saving sale!\n");
+        return;
+    }
+
+    fprintf(fp, "%d|%d|%s|%d|%.2f|%.2f\n",
+            sales[salesCount].transactionID,
+            sales[salesCount].productID,
+            sales[salesCount].productName,
+            sales[salesCount].quantity,
+            sales[salesCount].totalAmount,
+            sales[salesCount].profit);
+
+    fclose(fp);
+
+    products[found].quantity -= quantity;
+
+    saveProducts();
+
+    printf("\n========== SALES RECEIPT ==========\n");
+
+    printf("Transaction ID: %d\n", nextTransactionID);
+
+    printf("Product: %s\n", products[found].name);
+
+    printf("Quantity: %d\n", quantity);
+
+    printf("Unit Price: Rs. %.2f\n",
+           products[found].price);
+
+    printf("Subtotal: Rs. %.2f\n", subtotal);
+
+    printf("Tax (18%%): Rs. %.2f\n", tax);
+
+    printf("-----------------------------------\n");
+
+    printf("TOTAL: Rs. %.2f\n", total);
+
+    printf("===================================\n");
+
+    salesCount++;
+    nextTransactionID++;
+}
 
